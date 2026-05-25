@@ -1,0 +1,255 @@
+mo i<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit Converter - Convert</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .category-badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            margin-bottom: 6px;
+        }
+        .category-select-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .category-select-wrapper label {
+            font-weight: 600;
+            color: #333;
+            white-space: nowrap;
+        }
+        .category-select-wrapper select {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .category-select-wrapper select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        .quick-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .quick-link {
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: #f0f0f0;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #555;
+            transition: all 0.2s ease;
+        }
+        .quick-link:hover {
+            background: #667eea;
+            color: white;
+        }
+        .quick-link.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+        .protected-note {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 12px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #856404;
+            font-size: 0.9rem;
+        }
+        .protected-note a {
+            color: #667eea;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .protected-note a:hover {
+            text-decoration: underline;
+        }
+        @media (max-width: 768px) {
+            .category-select-wrapper {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container fade-in">
+        <div class="card">
+            <!-- Navbar -->
+            <div class="navbar">
+                <a href="index.html" class="nav-brand">🔄 Unit Converter</a>
+                <div class="nav-links" id="userDisplay">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+
+            <!-- Protected Notice (shown when not logged in) -->
+            <div id="protectedNotice" class="protected-note" style="display:none;">
+                🔒 Please <a href="login.html">login</a> or <a href="register.html">register</a> to use the converter tools.
+            </div>
+
+            <!-- Converter Content (shown when logged in) -->
+            <div id="converterContent">
+                <!-- Header -->
+                <div class="header" style="margin-bottom: 20px;">
+                    <span class="category-badge">🔧 TOOL</span>
+                    <h2 style="font-size: 1.8rem; margin-bottom: 4px;">Unit Converter</h2>
+                    <p>Select a category and enter a value to convert instantly</p>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="quick-links">
+                    <button class="quick-link active" onclick="loadConverterFromLink('length', this)">📏 Length</button>
+                    <button class="quick-link" onclick="loadConverterFromLink('weight', this)">⚖️ Weight</button>
+                    <button class="quick-link" onclick="loadConverterFromLink('temperature', this)">🌡️ Temperature</button>
+                    <button class="quick-link" onclick="loadConverterFromLink('volume', this)">🧪 Volume</button>
+                    <button class="quick-link" onclick="loadConverterFromLink('area', this)">📐 Area</button>
+                    <button class="quick-link" onclick="loadConverterFromLink('speed', this)">🚀 Speed</button>
+                    <button class="quick-link" onclick="loadConverterFromLink('time', this)">⏱️ Time</button>
+                    <button class="quick-link" onclick="loadConverterFromLink('data', this)">💾 Data</button>
+                    <button class="quick-link" onclick="loadConverterFromLink('currency', this)">💰 Currency</button>
+                </div>
+
+                <!-- Category Select -->
+                <div class="category-select-wrapper">
+                    <label for="categorySelect">Category:</label>
+                    <select id="categorySelect" onchange="loadConverter()">
+                        <option value="length">📏 Length & Distance</option>
+                        <option value="weight">⚖️ Weight & Mass</option>
+                        <option value="temperature">🌡️ Temperature</option>
+                        <option value="volume">🧪 Volume</option>
+                        <option value="area">📐 Area</option>
+                        <option value="speed">🚀 Speed</option>
+                        <option value="time">⏱️ Time</option>
+                        <option value="data">💾 Data Storage</option>
+                        <option value="currency">💰 Currency</option>
+                    </select>
+                </div>
+
+                <!-- Converter Box -->
+                <div class="converter-box">
+                    <h2 id="converterTitle">Length Converter</h2>
+                    <p id="converterDesc">Convert between different units of length and distance.</p>
+
+                    <!-- Input Row -->
+                    <div class="converter-row">
+                        <input type="number" id="inputValue" value="1" step="any" oninput="performConversion()" placeholder="Enter value">
+                        <select id="fromUnit" onchange="performConversion()"></select>
+                        <span class="swap-icon" onclick="swapUnits()" title="Swap units">⇄</span>
+                        <select id="toUnit" onchange="performConversion()"></select>
+                    </div>
+
+                    <!-- Result -->
+                    <div class="converter-result">
+                        <div class="result-value" id="resultValue">1</div>
+                        <div class="result-label" id="resultLabel">Kilometer (km)</div>
+                    </div>
+                </div>
+
+                <!-- Quick Conversion Table -->
+                <div style="margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 16px;">
+                    <h3 style="color: #333; font-size: 1rem; margin-bottom: 12px;">📋 Quick Reference</h3>
+                    <p style="color: #888; font-size: 0.9rem; line-height: 1.6;">
+                        This converter supports <strong>9 categories</strong> with over <strong>70+ units</strong> including Length, Weight, Temperature, Volume, Area, Speed, Time, Data Storage, and Currency. 
+                        Simply select a category, choose your units, and start converting!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        const categoryInfo = {
+            length: { title: 'Length Converter', desc: 'Convert between different units of length and distance.' },
+            weight: { title: 'Weight Converter', desc: 'Convert between different units of weight and mass.' },
+            temperature: { title: 'Temperature Converter', desc: 'Convert between Celsius, Fahrenheit, and Kelvin.' },
+            volume: { title: 'Volume Converter', desc: 'Convert between different units of volume.' },
+            area: { title: 'Area Converter', desc: 'Convert between different units of area.' },
+            speed: { title: 'Speed Converter', desc: 'Convert between different units of speed.' },
+            time: { title: 'Time Converter', desc: 'Convert between different units of time.' },
+            data: { title: 'Data Storage Converter', desc: 'Convert between different units of data storage.' },
+            currency: { title: 'Currency Converter', desc: 'Convert between different world currencies.' }
+        };
+
+        function loadConverterFromLink(category, btn) {
+            // Update active state
+            document.querySelectorAll('.quick-link').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            // Update select
+            const select = document.getElementById('categorySelect');
+            if (select) select.value = category;
+
+            loadConverter(category);
+        }
+
+        // Override loadConverter to also update title/desc
+        const originalLoadConverter = window.loadConverter;
+        window.loadConverter = function(category) {
+            const select = document.getElementById('categorySelect');
+            const cat = category || (select ? select.value : 'length');
+            
+            // Update title and desc
+            const info = categoryInfo[cat] || categoryInfo.length;
+            const titleEl = document.getElementById('converterTitle');
+            const descEl = document.getElementById('converterDesc');
+            if (titleEl) titleEl.textContent = info.title;
+            if (descEl) descEl.textContent = info.desc;
+
+            // Call original
+            if (typeof originalLoadConverter === 'function') {
+                originalLoadConverter(cat);
+            } else {
+                // Fallback to the global function
+                loadConverterOriginal(cat);
+            }
+        };
+
+        // Check login state on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const user = getCurrentUser();
+            const protectedNotice = document.getElementById('protectedNotice');
+            const converterContent = document.getElementById('converterContent');
+
+            if (!user) {
+                if (protectedNotice) protectedNotice.style.display = 'block';
+                if (converterContent) {
+                    converterContent.style.opacity = '0.5';
+                    converterContent.style.pointerEvents = 'none';
+                }
+            } else {
+                if (protectedNotice) protectedNotice.style.display = 'none';
+                if (converterContent) {
+                    converterContent.style.opacity = '1';
+                    converterContent.style.pointerEvents = 'auto';
+                }
+                // Update user display
+                updateUserDisplay();
+                // Load converter
+                loadConverter('length');
+            }
+        });
+    </script>
+</body>
+</html>
